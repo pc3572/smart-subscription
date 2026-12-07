@@ -255,14 +255,14 @@ export default function Home() {
               <p className="px-5 py-16 text-center text-ink-3">이 조건에 맞는 구독이 없어요.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[860px] text-step--1 tabular-nums">
+                <table className="w-full min-w-[820px] text-step--1 tabular-nums">
                   <thead className="text-left text-ink-3">
-                    <tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:font-normal xl:[&>th]:px-5">
+                    <tr className="[&>th]:whitespace-nowrap [&>th]:px-3 [&>th]:py-2 [&>th]:font-normal 2xl:[&>th]:px-4">
                       <th className="w-10 !pr-0">
                         <input type="checkbox" aria-label="현재 목록 전체 선택" className="h-4 w-4 cursor-pointer accent-[#1b5e46]"
                           checked={allShownSelected} onChange={toggleAll} />
                       </th>
-                      <th>플랫폼</th><th className="whitespace-nowrap">다음 결제</th><th>만료일</th><th className="text-right">정가</th><th>N빵</th><th className="text-right">월 지출금</th><th className="text-right">누적 지출</th><th>선호도</th><th><span className="sr-only">동작</span></th>
+                      <th>플랫폼</th><th>다음 결제</th><th>만료일</th><th className="text-right">정가</th><th>N빵</th><th className="text-right">월 지출금</th><th className="text-right">누적 지출</th><th>선호도</th><th><span className="sr-only">동작</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -271,23 +271,28 @@ export default function Home() {
                       const soon = days !== null && days <= 3;
                       const checked = selected.has(s.id);
                       return (
-                        <tr key={s.id} className={`group border-t border-line [&>td]:px-3 [&>td]:py-3 xl:[&>td]:px-5 ${checked ? "bg-[#f7f9f5]" : ""}`}>
+                        <tr key={s.id} className={`group border-t border-line [&>td]:px-3 [&>td]:py-3 2xl:[&>td]:px-4 ${checked ? "bg-[#f7f9f5]" : ""}`}>
                           <td className="w-10 !pr-0">
                             <input type="checkbox" aria-label={`${s.name} 선택`} className="h-4 w-4 cursor-pointer accent-[#1b5e46]"
                               checked={checked} onChange={() => toggleOne(s.id)} />
                           </td>
-                          <td>
-                            <div className="flex items-center gap-2 whitespace-nowrap text-step-0 font-medium">
+                          <td className="whitespace-nowrap">
+                            <div className="flex items-center gap-2 text-step-0 font-medium leading-snug">
                               {s.name}
                               {s.cycle === "trial" && <span className="rounded-full bg-warn/15 px-2 py-0.5 text-[11px] font-medium text-warn">체험</span>}
                             </div>
-                            <div className="text-ink-3">{s.category} · {CYCLE_LABEL[s.cycle]}{s.memo && ` · ${s.memo}`}</div>
+                            <div className="mt-0.5 flex items-center gap-1.5 text-ink-3">
+                              <span>{s.category}</span>
+                              <span aria-hidden>·</span>
+                              <span>{CYCLE_LABEL[s.cycle]}</span>
+                              {s.memo && <span className="max-w-36 truncate">· {s.memo}</span>}
+                            </div>
                           </td>
                           <td className="whitespace-nowrap">
                             {next ? (
                               <>
                                 <div className={soon ? "font-semibold text-[#c8451f]" : "font-medium"}>{dDay(days!)}</div>
-                                <div className="text-ink-3">{next.slice(5).replace("-", ".")}{s.cycle === "trial" ? " 만료" : ""}</div>
+                                <div className="text-ink-3">{next.replace(/-/g, ".")}{s.cycle === "trial" ? " 만료" : ""}</div>
                               </>
                             ) : <span className="text-ink-3">종료됨</span>}
                           </td>
