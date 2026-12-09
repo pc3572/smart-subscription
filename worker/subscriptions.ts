@@ -66,6 +66,8 @@ export function mountSubscriptions(app: Hono<{ Bindings: Bindings }>) {
 
   app.put("/subscriptions/:id", async c => {
     const owner = ownerOf(k => c.req.header(k));
+    if (!owner) return bad(c, "없는 구독이에요", 404);
+    if (await rateLimited(c, "sub-write", 300, 600)) return bad(c, "잠시 뒤 다시 시도해 주세요", 429);
     const id = Number(c.req.param("id"));
     if (!Number.isInteger(id) || id <= 0) return bad(c, "없는 구독이에요", 404);
     const row = await c.env.DB.prepare("SELECT * FROM subscription WHERE id = ? AND owner = ?").bind(id, owner).first<SubRow>();
@@ -89,6 +91,8 @@ export function mountSubscriptions(app: Hono<{ Bindings: Bindings }>) {
 
   app.delete("/subscriptions/:id", async c => {
     const owner = ownerOf(k => c.req.header(k));
+    if (!owner) return bad(c, "없는 구독이에요", 404);
+    if (await rateLimited(c, "sub-write", 300, 600)) return bad(c, "잠시 뒤 다시 시도해 주세요", 429);
     const id = Number(c.req.param("id"));
     if (!Number.isInteger(id) || id <= 0) return bad(c, "없는 구독이에요", 404);
     const r = await c.env.DB.prepare("DELETE FROM subscription WHERE id = ? AND owner = ?").bind(id, owner).run();

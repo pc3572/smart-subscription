@@ -39,6 +39,7 @@ export function SubForm({ initial, onClose, onSave, onDelete }: {
     setErr("");
     if (!v.name.trim()) return setErr("플랫폼 이름을 적어 주세요");
     if (!(v.price > 0)) return setErr("결제 요금을 적어 주세요");
+    if (!v.start_date) return setErr("시작일을 골라 주세요");
     setBusy(true);
     try { await onSave({ ...v, share_count: count, end_date: v.end_date || null, next_date: v.next_date || null }); }
     catch (ex) { setErr(ex instanceof Error ? ex.message : "저장하지 못했어요"); }
@@ -67,7 +68,7 @@ export function SubForm({ initial, onClose, onSave, onDelete }: {
           </div>
           <div>
             <label className={label} htmlFor="f-price">총 결제 요금 (원) *</label>
-            <input id="f-price" type="number" inputMode="numeric" min={0} className={`${field} tabular-nums`} value={v.price || ""} onChange={e => set("price", Number(e.target.value))} placeholder="17000" />
+            <input id="f-price" type="number" inputMode="numeric" min={0} className={`${field} tabular-nums`} value={v.price || ""} onChange={e => set("price", Math.max(0, Math.round(Number(e.target.value) || 0)))} placeholder="17000" />
           </div>
           <div>
             <label className={label} htmlFor="f-cycle">결제 주기</label>

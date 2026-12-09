@@ -4,7 +4,7 @@ import { SubForm } from "../components/SubForm";
 import { Stars } from "../components/Stars";
 import { localCache } from "../lib/cache";
 import {
-  CATEGORIES, CYCLE_LABEL, type Sub, type SubInput, dDay, daysUntil, monthlyPrice, myShare, nextBilling, paidCycles, paidSoFar, subsApi, today, won,
+  CATEGORIES, CYCLE_LABEL, type Sub, type SubInput, dDay, daysUntil, monthlyPrice, myShare, nextBilling, paidCycles, paidSoFar, sanitizeSubInput, subsApi, today, won,
 } from "../lib/subs";
 
 type Filter = "all" | "shared" | "trial";
@@ -34,6 +34,7 @@ export default function Home() {
   };
   const fail = (e: unknown) => say(e instanceof Error ? e.message : "잠시 뒤 다시 시도해 주세요");
 
+  useEffect(() => () => { if (toastTimer.current) window.clearTimeout(toastTimer.current); }, []);
   useEffect(() => {
     localCache.requestPersist().then(setPersisted);
     subsApi.list().then(setRows).catch(e => { setRows([]); fail(e); });
@@ -122,14 +123,18 @@ export default function Home() {
     if (!ids.length || deleting) return;
     if (!confirm(`선택한 구독 ${ids.length}개를 목록에서 지울까요?`)) return;
     setDeleting(true);
+    const removed = new Set<number>();
     try {
-      const removed = new Set<number>();
       for (const id of ids) { await subsApi.remove(id); removed.add(id); }
-      setRows(p => (p ?? []).filter(r => !removed.has(r.id)));
-      setSelected(new Set());
       say(`구독 ${removed.size}개를 지웠어요`);
     } catch (e) { fail(e); }
-    finally { setDeleting(false); }
+    finally {
+      if (removed.size > 0) {
+        setRows(p => (p ?? []).filter(r => !removed.has(r.id)));
+        setSelected(p => new Set([...p].filter(id => !removed.has(id))));
+      }
+      setDeleting(false);
+    }
   };
   const rate = async (s: Sub, rating: number) => {
     if (rating === s.rating) return;
@@ -150,16 +155,22 @@ export default function Home() {
   const importFile = async (file: File) => {
     if (file.size > 2 * 1024 * 1024) return say("파일이 너무 커요. 2MB 이하의 파일만 불러올 수 있어요");
     try {
-      const parsed = JSON.parse(await file.text()) as { subscriptions?: SubInput[] };
+      const parsed = JSON.parse(await file.text()) as { subscriptions?: unknown[] };
       const list = Array.isArray(parsed?.subscriptions) ? parsed.subscriptions.slice(0, 500) : null;
       if (!list) return say("이 앱에서 내려받은 파일이 아니에요");
+      const valid = list.map(sanitizeSubInput).filter((v): v is SubInput => v !== null);
+      if (!valid.length) return say("불러올 수 있는 구독 항목이 없어요");
       const have = new Set((rows ?? []).map(r => `${r.name}|${r.start_date}|${r.price}`));
-      const fresh = list.filter(v => v?.name && !have.has(`${v.name}|${v.start_date}|${v.price}`));
+      const fresh = valid.filter(v => !have.has(`${v.name}|${v.start_date}|${v.price}`));
       if (!fresh.length) return say("이미 모두 들어 있는 구독이에요");
       const made: Sub[] = [];
-      for (const v of fresh) made.push(await subsApi.create({ ...v, id: undefined } as unknown as SubInput));
+      for (const v of fresh) {
+        try { made.push(await subsApi.create(v)); } catch { /* skip invalid/failed row */ }
+      }
+      if (!made.length) return say("구독을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요");
       setRows(p => [...made.reverse(), ...(p ?? [])]);
-      say(`구독 ${made.length}개를 불러왔어요${list.length - fresh.length ? ` (${list.length - fresh.length}개는 이미 있어서 건너뜀)` : ""}`);
+      const skipped = valid.length - fresh.length;
+      say(`구독 ${made.length}개를 불러왔어요${skipped ? ` (${skipped}개는 이미 있어서 건너뜀)` : ""}`);
     } catch { say("파일을 읽지 못했어요. 이 앱에서 내려받은 파일인지 확인해 주세요"); }
   };
   const cancelHref = (s: Sub) => (/^https?:\/\//.test(s.cancel_url) ? s.cancel_url : `https://www.google.com/search?q=${encodeURIComponent(`${s.name} 구독 해지`)}`);
