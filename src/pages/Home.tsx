@@ -189,17 +189,17 @@ export default function Home() {
       </header>
 
       <main className="mx-auto max-w-page px-5 py-6 lg:px-8 lg:py-8">
-        <section aria-label="이번 달 요약" className="grid grid-cols-2 gap-x-5 gap-y-5 border-b border-ink/15 pb-6 tabular-nums lg:grid-cols-[1fr_auto_1fr_auto_1.5fr_auto_1fr] lg:items-start">
+        <section aria-label="이번 달 요약" className="grid grid-cols-2 gap-x-5 gap-y-5 border-b border-ink/15 pb-6 tabular-nums lg:grid-cols-[1fr_auto_1fr_auto_1.2fr_auto_0.85fr] lg:items-start">
           <div>
             <p className="text-step--1 leading-snug text-ink-3">이번 달 총 정가 <span className="text-ink-3/70">(연간은 월 환산)</span></p>
-            <p className="mt-2 text-step-3 font-medium leading-none tracking-heading lg:text-step-4">{won(total)}</p>
+            <p className="mt-1.5 text-step-4 font-semibold leading-none tracking-display lg:text-step-5">{won(total)}</p>
           </div>
-          <span className="hidden pt-7 text-step-3 leading-none text-ink-3 lg:block" aria-hidden>−</span>
+          <span className="hidden pt-8 text-step-3 leading-none text-ink-3 lg:block" aria-hidden>−</span>
           <div>
             <p className="text-step--1 leading-snug text-ink-3">N빵으로 덜어낸 금액</p>
-            <p className="mt-2 text-step-3 font-medium leading-none tracking-heading text-[#1b5e46] lg:text-step-4">{won(total - mine)}</p>
+            <p className="mt-1.5 text-step-4 font-semibold leading-none tracking-display text-[#1b5e46] lg:text-step-5">{won(total - mine)}</p>
           </div>
-          <span className="hidden pt-7 text-step-3 leading-none text-ink-3 lg:block" aria-hidden>=</span>
+          <span className="hidden pt-8 text-step-3 leading-none text-ink-3 lg:block" aria-hidden>=</span>
           <div>
             <p className="text-step--1 leading-snug text-ink-3">내 월 지출금</p>
             <p className="mt-1.5 text-step-4 font-semibold leading-none tracking-display lg:text-step-5">{won(mine)}</p>
@@ -211,7 +211,7 @@ export default function Home() {
           <span className="hidden w-px self-stretch bg-ink/15 lg:block" aria-hidden />
           <div>
             <p className="text-step--1 leading-snug text-ink-3">해지 추천 (별점 2점 이하)</p>
-            <p className={`mt-2 text-step-3 font-medium leading-none tracking-heading lg:text-step-4 ${cancel.length ? "text-[#c8451f]" : ""}`}>{cancel.length}건</p>
+            <p className={`mt-1.5 text-step-4 font-semibold leading-none tracking-display lg:text-step-5 ${cancel.length ? "text-[#c8451f]" : ""}`}>{cancel.length}건</p>
           </div>
         </section>
 
